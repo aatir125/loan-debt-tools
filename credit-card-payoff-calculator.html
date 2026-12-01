@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Credit Card Payoff Calculator — Minimum vs Fixed Payment</title>
+<meta name="description" content="Free credit card payoff calculator: compare paying only the minimum vs a fixed monthly payment — months to debt-free and total interest for each.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Loan &amp; Debt Tools</a>
+  <span>Free calculators for US borrowers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>Credit Card Payoff Calculator</h1>
+  <p class="lead">See how long your card really takes to pay off — and how much extra the minimum payment costs you compared with a fixed monthly payment.</p>
+
+  <div class="disclaimer"><strong>Educational only, not financial advice.</strong> Enter your card's actual APR and payment amounts; this page shows no live rates and recommends no payment strategy.</div>
+
+  <div class="card">
+    <label for="balance">Card balance ($)</label>
+    <input type="number" id="balance" min="0" step="10" value="5000" inputmode="decimal">
+    <label for="apr">APR (%)</label>
+    <input type="number" id="apr" min="0" step="0.01" value="18.99" inputmode="decimal">
+    <label for="minPay">Minimum payment ($ per month)</label>
+    <input type="number" id="minPay" min="0" step="5" value="100" inputmode="decimal">
+    <p class="hint">Most US issuers set the minimum at roughly 1–3% of the balance plus interest, or a flat $25–$40, whichever is higher. Enter the amount shown on your statement.</p>
+    <label for="fixedPay">Fixed monthly payment ($ per month)</label>
+    <input type="number" id="fixedPay" min="0" step="10" value="200" inputmode="decimal">
+    <button onclick="calc()">Compare payoff plans</button>
+  </div>
+
+  <div class="result" id="result">
+    <table>
+      <thead><tr><th></th><th class="num">Minimum payment</th><th class="num">Fixed payment</th></tr></thead>
+      <tbody>
+        <tr><td>Monthly payment</td><td class="num" id="minAmount">&mdash;</td><td class="num" id="fixedAmount">&mdash;</td></tr>
+        <tr><td>Months to pay off</td><td class="num" id="minMonths">&mdash;</td><td class="num" id="fixedMonths">&mdash;</td></tr>
+        <tr><td>Total interest</td><td class="num" id="minInterest">&mdash;</td><td class="num" id="fixedInterest">&mdash;</td></tr>
+        <tr class="total"><td>Total paid</td><td class="num" id="minTotal">&mdash;</td><td class="num" id="fixedTotal">&mdash;</td></tr>
+      </tbody>
+    </table>
+    <p id="savings"></p>
+  </div>
+  <div class="warning" id="neverWarning" style="display:none">
+    <strong>Warning: this payment never pays off the card.</strong> <span id="neverText"></span> Each month the card charges more in interest than you pay, so the balance grows instead of shrinking. You need a larger monthly payment to make any progress.
+  </div>
+
+  <h2>How it works</h2>
+  <p>Each month, interest is added to the balance at the monthly rate (APR &divide; 12), then your payment is applied: interest first, the rest to the balance. The simulation repeats month by month until the balance reaches zero.</p>
+  <p class="formula">Monthly interest = balance &times; (APR &divide; 100 &divide; 12)</p>
+  <p>If the payment is smaller than one month's interest, the balance never falls — it grows. That is the trap of minimum-only payments: the payment shrinks as the balance shrinks, so the last dollars take years to clear.</p>
+
+  <h2>Worked example</h2>
+  <p>A $5,000 balance at 18.99% APR:</p>
+  <ul>
+    <li>Paying <strong>$100/month</strong> (a typical minimum): <strong>100 months</strong> (over 8 years), <strong>$4,977.90</strong> in interest — you pay back almost double what you borrowed.</li>
+    <li>Paying <strong>$200/month</strong>: <strong>33 months</strong>, <strong>$1,414.44</strong> in interest.</li>
+    <li>Doubling the payment saves <strong>$3,563.46</strong> in interest and clears the card more than 5 years sooner.</li>
+  </ul>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Why does the minimum payment take so long?</h3>
+  <p>Minimums are designed to keep the account current, not to clear it. Because the minimum is usually a percentage of the balance, it falls as the balance falls, so the final stretch drags on for years while interest keeps accruing.</p>
+  <h3>What if my payment is less than the monthly interest?</h3>
+  <p>Then the balance grows every month and the card is never paid off — the calculator will warn you. On a $5,000 balance at 18.99% APR, one month's interest is about $79.13, so a $50 payment actually makes the debt bigger.</p>
+  <h3>Does this include late fees or penalty APRs?</h3>
+  <p>No. It assumes you pay on time at the APR you entered, with no new purchases, fees, or rate changes. New charges or a penalty APR would make payoff slower and more expensive.</p>
+  <h3>Is paying a fixed amount always better?</h3>
+  <p>A fixed payment that is larger than the minimum almost always costs less interest and finishes sooner. The exact saving depends on your balance, APR and payment — run your own numbers above.</p>
+</main>
+<footer><p><a href="index.html">Loan &amp; Debt Tools</a> — free, no sign-up, nothing you type is sent anywhere. Educational only, not financial advice.</p></footer>
+<script src="tools.js"></script>
+<script>
+function calc() {
+  var balance = parseFloat(document.getElementById('balance').value) || 0;
+  var apr = parseFloat(document.getElementById('apr').value) || 0;
+  var minPay = parseFloat(document.getElementById('minPay').value) || 0;
+  var fixedPay = parseFloat(document.getElementById('fixedPay').value) || 0;
+  if (!balance) return;
+  var min = LoanDebtTools.cardPayoff(balance, apr, minPay);
+  var fixed = LoanDebtTools.cardPayoff(balance, apr, fixedPay);
+  document.getElementById('minAmount').textContent = LoanDebtTools.fmt(minPay);
+  document.getElementById('fixedAmount').textContent = LoanDebtTools.fmt(fixedPay);
+  document.getElementById('minMonths').textContent = min.never ? 'Never' : min.months + ' months';
+  document.getElementById('fixedMonths').textContent = fixed.never ? 'Never' : fixed.months + ' months';
+  document.getElementById('minInterest').textContent = min.never ? '—' : LoanDebtTools.fmt(min.totalInterest);
+  document.getElementById('fixedInterest').textContent = fixed.never ? '—' : LoanDebtTools.fmt(fixed.totalInterest);
+  document.getElementById('minTotal').textContent = min.never ? '—' : LoanDebtTools.fmt(min.totalPaid);
+  document.getElementById('fixedTotal').textContent = fixed.never ? '—' : LoanDebtTools.fmt(fixed.totalPaid);
+  var warn = document.getElementById('neverWarning');
+  if (min.never || fixed.never) {
+    var which = min.never && fixed.never ? 'Both payments are' : (min.never ? 'The minimum payment is' : 'The fixed payment is');
+    document.getElementById('neverText').textContent = which + ' smaller than one month\'s interest (' + LoanDebtTools.fmt(balance * apr / 100 / 12) + ') on this balance.';
+    warn.style.display = 'block';
+  } else {
+    warn.style.display = 'none';
+  }
+  if (!min.never && !fixed.never && fixed.totalInterest < min.totalInterest) {
+    document.getElementById('savings').innerHTML = '<strong>Fixed payment saves ' + LoanDebtTools.fmt(min.totalInterest - fixed.totalInterest) + ' in interest</strong> and finishes ' + (min.months - fixed.months) + ' months sooner.';
+  } else {
+    document.getElementById('savings').textContent = '';
+  }
+  document.getElementById('result').classList.add('show');
+}
+</script>
+</body>
+</html>

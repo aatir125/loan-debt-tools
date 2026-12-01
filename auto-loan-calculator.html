@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto Loan Calculator — Free Car Loan Payment Calculator</title>
+<meta name="description" content="Free auto loan calculator: enter vehicle price, down payment, trade-in, sales tax and fees to get your monthly payment, total interest and total cost.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Loan &amp; Debt Tools</a>
+  <span>Free calculators for US borrowers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>Auto Loan Calculator</h1>
+  <p class="lead">Work out your monthly car payment, total interest and the true total cost of a vehicle — including sales tax and fees, not just the sticker price.</p>
+
+  <div class="disclaimer"><strong>Educational only, not financial advice.</strong> Enter the rate your lender quoted you; this page shows no live rates and recommends no lender or loan.</div>
+
+  <div class="card">
+    <label for="price">Vehicle price ($)</label>
+    <input type="number" id="price" min="0" step="100" value="30000" inputmode="decimal">
+    <label for="down">Down payment ($)</label>
+    <input type="number" id="down" min="0" step="100" value="3000" inputmode="decimal">
+    <label for="tradeIn">Trade-in value ($)</label>
+    <input type="number" id="tradeIn" min="0" step="100" value="5000" inputmode="decimal">
+    <p class="hint">In most US states, sales tax is charged on the price minus your trade-in value.</p>
+    <label for="taxPct">Sales tax rate (%)</label>
+    <input type="number" id="taxPct" min="0" step="0.1" value="6" inputmode="decimal">
+    <label for="fees">Dealer / title / registration fees ($)</label>
+    <input type="number" id="fees" min="0" step="10" value="500" inputmode="decimal">
+    <label for="ratePct">Annual interest rate (APR, %)</label>
+    <input type="number" id="ratePct" min="0" step="0.1" value="6" inputmode="decimal">
+    <label for="months">Loan term (months)</label>
+    <select id="months">
+      <option value="24">24 months</option>
+      <option value="36">36 months</option>
+      <option value="48">48 months</option>
+      <option value="60" selected>60 months</option>
+      <option value="72">72 months</option>
+      <option value="84">84 months</option>
+    </select>
+    <button onclick="calc()">Calculate monthly payment</button>
+  </div>
+
+  <div class="result" id="result">
+    <div>Monthly payment</div>
+    <div class="big"><span id="monthly">$0.00</span></div>
+    <table>
+      <tr><td>Amount financed</td><td class="num" id="financed">&mdash;</td></tr>
+      <tr><td>Sales tax</td><td class="num" id="tax">&mdash;</td></tr>
+      <tr><td>Total interest paid</td><td class="num" id="interest">&mdash;</td></tr>
+      <tr><td>Total of all payments</td><td class="num" id="totalPaid">&mdash;</td></tr>
+      <tr class="total"><td>Total cost (down + trade-in + payments)</td><td class="num" id="totalCost">&mdash;</td></tr>
+    </table>
+  </div>
+
+  <h2>How it works</h2>
+  <p>The amount you actually borrow is not the sticker price. Sales tax is charged on the price minus your trade-in (the rule in most US states), and fees are added on top:</p>
+  <p class="formula">Amount financed = price &minus; down payment &minus; trade-in + sales tax + fees</p>
+  <p>Then the monthly payment uses the standard amortising-loan formula:</p>
+  <p class="formula">M = P &times; r(1+r)<sup>n</sup> / ((1+r)<sup>n</sup> &minus; 1)</p>
+  <p>where <strong>P</strong> is the amount financed, <strong>r</strong> is the monthly rate (annual APR &divide; 12), and <strong>n</strong> is the number of months. Total interest is the monthly payment &times; months, minus the amount financed.</p>
+
+  <h2>Worked example</h2>
+  <p>A $30,000 car with a $3,000 down payment, a $5,000 trade-in, 6% sales tax, $500 in fees, a 6% APR and a 60-month term:</p>
+  <ul>
+    <li>Sales tax: 6% of ($30,000 &minus; $5,000) = <strong>$1,500</strong></li>
+    <li>Amount financed: $30,000 &minus; $3,000 &minus; $5,000 + $1,500 + $500 = <strong>$24,000</strong></li>
+    <li>Monthly payment: <strong>$463.99</strong></li>
+    <li>Total interest: <strong>$3,839.40</strong> over 60 months</li>
+    <li>Total cost: $3,000 + $5,000 + $27,839.40 = <strong>$35,839.40</strong></li>
+  </ul>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Does a longer loan term lower my payment?</h3>
+  <p>Yes, but it raises the total interest. A 72-month loan on the same car has a smaller monthly payment than a 60-month loan, yet you pay interest for 12 extra months — often more than $1,000 extra on a typical car loan.</p>
+  <h3>Is sales tax really charged on the price minus trade-in?</h3>
+  <p>In most states, yes. A few states (for example California) charge tax on the full price before trade-in. Check your state's rule, or enter the tax amount as part of fees if your state works differently.</p>
+  <h3>What APR should I enter?</h3>
+  <p>Enter the APR your lender actually quoted you. Average auto-loan APRs change over time and vary by credit score — the Federal Reserve's G.19 release publishes average rates for new and used car loans, which is a useful reference point, but your own quote is what matters.</p>
+  <h3>Should I put more money down?</h3>
+  <p>A bigger down payment lowers the amount financed, which lowers both the monthly payment and the total interest. It also reduces the chance of owing more than the car is worth. This calculator shows the numbers; the choice is yours.</p>
+</main>
+<footer><p><a href="index.html">Loan &amp; Debt Tools</a> — free, no sign-up, nothing you type is sent anywhere. Educational only, not financial advice.</p></footer>
+<script src="tools.js"></script>
+<script>
+function calc() {
+  var r = LoanDebtTools.autoLoan({
+    price: document.getElementById('price').value,
+    down: document.getElementById('down').value,
+    tradeIn: document.getElementById('tradeIn').value,
+    taxPct: document.getElementById('taxPct').value,
+    fees: document.getElementById('fees').value,
+    ratePct: document.getElementById('ratePct').value,
+    months: document.getElementById('months').value
+  });
+  if (!r.monthly) return;
+  document.getElementById('monthly').textContent = LoanDebtTools.fmt(r.monthly);
+  document.getElementById('financed').textContent = LoanDebtTools.fmt(r.financed);
+  document.getElementById('tax').textContent = LoanDebtTools.fmt(r.tax);
+  document.getElementById('interest').textContent = LoanDebtTools.fmt(r.totalInterest);
+  document.getElementById('totalPaid').textContent = LoanDebtTools.fmt(r.totalPaid);
+  document.getElementById('totalCost').textContent = LoanDebtTools.fmt(r.totalCost);
+  document.getElementById('result').classList.add('show');
+}
+</script>
+</body>
+</html>

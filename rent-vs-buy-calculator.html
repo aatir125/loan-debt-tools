@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rent vs Buy Calculator — Break-Even Year &amp; Cumulative Cost</title>
+<meta name="description" content="Free rent vs buy calculator: compare monthly rent with mortgage, taxes, insurance and maintenance to find the break-even year and cumulative cost.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Loan &amp; Debt Tools</a>
+  <span>Free calculators for US borrowers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>Rent vs Buy Calculator</h1>
+  <p class="lead">Renting is not "throwing money away" and buying is not automatically cheaper. Compare the true yearly cost of each, and find the year buying starts to win.</p>
+
+  <div class="disclaimer"><strong>Educational only, not financial advice.</strong> Enter your own rent, prices and rates; this page shows no live rates, no market forecasts, and recommends no decision.</div>
+
+  <div class="card">
+    <label for="rent">Monthly rent ($)</label>
+    <input type="number" id="rent" min="0" step="50" value="2000" inputmode="decimal">
+    <label for="homePrice">Home price ($)</label>
+    <input type="number" id="homePrice" min="0" step="5000" value="320000" inputmode="decimal">
+    <label for="down">Down payment ($)</label>
+    <input type="number" id="down" min="0" step="1000" value="64000" inputmode="decimal">
+    <label for="ratePct">Mortgage rate (APR, %)</label>
+    <input type="number" id="ratePct" min="0" step="0.1" value="6.5" inputmode="decimal">
+    <label for="termYears">Mortgage term (years)</label>
+    <select id="termYears">
+      <option value="15">15 years</option>
+      <option value="20">20 years</option>
+      <option value="30" selected>30 years</option>
+    </select>
+    <label for="taxAnnual">Property tax ($ per year)</label>
+    <input type="number" id="taxAnnual" min="0" step="100" value="3840" inputmode="decimal">
+    <label for="insAnnual">Homeowner's insurance ($ per year)</label>
+    <input type="number" id="insAnnual" min="0" step="100" value="1600" inputmode="decimal">
+    <label for="maintAnnual">Maintenance ($ per year)</label>
+    <input type="number" id="maintAnnual" min="0" step="100" value="3200" inputmode="decimal">
+    <p class="hint">A common rule of thumb is 1% of the home's value per year for maintenance — $3,200 on a $320,000 home.</p>
+    <label for="rentGrowthPct">Annual rent increase (%)</label>
+    <input type="number" id="rentGrowthPct" min="0" step="0.5" value="2" inputmode="decimal">
+    <label for="appreciationPct">Annual home-price growth (%)</label>
+    <input type="number" id="appreciationPct" min="0" step="0.5" value="2" inputmode="decimal">
+    <label for="years">How many years to compare</label>
+    <select id="years">
+      <option value="5">5 years</option>
+      <option value="10" selected>10 years</option>
+      <option value="15">15 years</option>
+      <option value="20">20 years</option>
+    </select>
+    <button onclick="calc()">Compare rent vs buy</button>
+  </div>
+
+  <div class="result" id="result">
+    <div>Monthly mortgage payment (principal &amp; interest)</div>
+    <div class="big"><span id="mortgage">$0.00</span></div>
+    <p id="breakEven"></p>
+    <h3>Cumulative cost comparison</h3>
+    <div class="scroll-table">
+    <table>
+      <thead><tr><th>Year</th><th class="num">Cumulative rent</th><th class="num">Cumulative buying cost</th><th class="num">Home equity</th></tr></thead>
+      <tbody id="rowsBody"></tbody>
+    </table>
+    </div>
+  </div>
+
+  <h2>How it works</h2>
+  <p>This calculator uses the <strong>unrecovered-cost</strong> method, the standard way to compare renting and buying fairly:</p>
+  <ul>
+    <li><strong>Renting cost</strong> = rent paid, growing each year by the rent-increase rate you enter.</li>
+    <li><strong>Buying cost</strong> = mortgage interest + property tax + insurance + maintenance. These are the costs you never get back.</li>
+    <li><strong>Not counted as a cost:</strong> mortgage principal payments and home-price growth — both build equity you recover when you sell. The down payment is also equity, not a cost. The table shows your equity each year so you can see it.</li>
+  </ul>
+  <p>The <strong>break-even year</strong> is the first year in which the cumulative cost of buying is less than the cumulative cost of renting. Buying usually loses in the early years (interest is highest then) and wins later as rent rises and the loan balance falls.</p>
+  <p>What this leaves out, by design: closing costs (typically 2–5% of the price), the return you could earn by investing the down payment instead, moving costs, and tax deductions. Those vary too much by person to hard-code — treat this as a first-pass comparison, not a final answer.</p>
+
+  <h2>Worked example</h2>
+  <p>Rent $2,000/month; a $320,000 home with $64,000 (20%) down, 6.5% mortgage over 30 years, $3,840/year tax, $1,600/year insurance, $3,200/year maintenance, rent rising 2% a year and the home gaining 2% a year:</p>
+  <ul>
+    <li>Monthly mortgage payment (principal &amp; interest): <strong>$1,618.09</strong></li>
+    <li>Year 5: cumulative buying cost <strong>$125,692.71</strong> vs cumulative rent <strong>$124,896.96</strong> — renting is still slightly cheaper.</li>
+    <li><strong>Break-even year: 6</strong> — from year 6 onward, buying costs less in total.</li>
+    <li>Year 10: cumulative buying cost <strong>$249,803.93</strong> vs cumulative rent <strong>$262,793.30</strong>, and the home is worth about $390,078 with roughly $173,051 of equity.</li>
+  </ul>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Why isn't the down payment counted as a cost?</h3>
+  <p>Because you get it back when you sell — it becomes part of your equity. It is real money out of your pocket on day one, which is why the table shows equity separately, but counting it as a cost would double-count it against the home's value.</p>
+  <h3>What if I move in 2–3 years?</h3>
+  <p>Buying rarely wins that fast. The first years of a mortgage are mostly interest, and closing costs (not included here) take years to recover. Short stays usually favour renting — run the numbers with a 5-year horizon to see.</p>
+  <h3>Should I include the return I could earn on my down payment?</h3>
+  <p>Strictly, yes: money tied up in a house could have been invested. This calculator leaves that out to keep the comparison transparent, so the result is slightly generous to buying. If your down payment is large, keep that in mind.</p>
+  <h3>Do home prices always go up 2%?</h3>
+  <p>No — the 2% default is just a starting assumption. Some years prices fall. Try 0% appreciation (and 0% rent growth) to see the no-growth case, and a higher rate to see an optimistic one.</p>
+</main>
+<footer><p><a href="index.html">Loan &amp; Debt Tools</a> — free, no sign-up, nothing you type is sent anywhere. Educational only, not financial advice.</p></footer>
+<script src="tools.js"></script>
+<script>
+function calc() {
+  var r = LoanDebtTools.rentVsBuy({
+    rent: document.getElementById('rent').value,
+    homePrice: document.getElementById('homePrice').value,
+    down: document.getElementById('down').value,
+    ratePct: document.getElementById('ratePct').value,
+    termYears: document.getElementById('termYears').value,
+    taxAnnual: document.getElementById('taxAnnual').value,
+    insAnnual: document.getElementById('insAnnual').value,
+    maintAnnual: document.getElementById('maintAnnual').value,
+    years: document.getElementById('years').value,
+    rentGrowthPct: document.getElementById('rentGrowthPct').value,
+    appreciationPct: document.getElementById('appreciationPct').value
+  });
+  if (!r.monthlyMortgage) return;
+  document.getElementById('mortgage').textContent = LoanDebtTools.fmt(r.monthlyMortgage);
+  document.getElementById('breakEven').innerHTML = r.breakEvenYear
+    ? '<strong>Break-even year: ' + r.breakEvenYear + '</strong> — from year ' + r.breakEvenYear + ' onward, buying costs less in total than renting.'
+    : '<strong>Buying never breaks even</strong> within the years compared — renting costs less in total over this horizon.';
+  document.getElementById('rowsBody').innerHTML = r.rows.map(function (row) {
+    return '<tr><td>' + row.year + '</td><td class="num">' + LoanDebtTools.fmt(row.cumRent) +
+      '</td><td class="num">' + LoanDebtTools.fmt(row.cumBuyUnrecovered) +
+      '</td><td class="num">' + LoanDebtTools.fmt(row.equity) + '</td></tr>';
+  }).join('');
+  document.getElementById('result').classList.add('show');
+}
+</script>
+</body>
+</html>

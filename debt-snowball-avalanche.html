@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Debt Snowball vs Avalanche Calculator — Compare Payoff Strategies</title>
+<meta name="description" content="Free debt snowball vs avalanche calculator: enter all your debts and compare payoff order, total interest and debt-free date for each strategy.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Loan &amp; Debt Tools</a>
+  <span>Free calculators for US borrowers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>Debt Snowball vs Avalanche Calculator</h1>
+  <p class="lead">Two ways to attack multiple debts: the <strong>snowball</strong> (smallest balance first, for quick wins) and the <strong>avalanche</strong> (highest APR first, for the lowest cost). Enter your debts and see both side by side.</p>
+
+  <div class="disclaimer"><strong>Educational only, not financial advice.</strong> This page compares arithmetic outcomes of two payoff orders. It does not recommend a strategy for you.</div>
+
+  <div class="card">
+    <label for="extra">Extra amount you can pay each month (on top of all minimums) ($)</label>
+    <input type="number" id="extra" min="0" step="10" value="300" inputmode="decimal">
+    <div id="debts"></div>
+    <button class="secondary" onclick="addDebtRow()">+ Add another debt</button>
+    <button onclick="calc()">Compare snowball vs avalanche</button>
+  </div>
+
+  <div class="result" id="result">
+    <table>
+      <thead><tr><th></th><th class="num">Snowball</th><th class="num">Avalanche</th></tr></thead>
+      <tbody>
+        <tr><td>Months to debt-free</td><td class="num" id="snowMonths">&mdash;</td><td class="num" id="avalMonths">&mdash;</td></tr>
+        <tr><td>Total interest</td><td class="num" id="snowInterest">&mdash;</td><td class="num" id="avalInterest">&mdash;</td></tr>
+        <tr><td>Debt-free date</td><td class="num" id="snowDate">&mdash;</td><td class="num" id="avalDate">&mdash;</td></tr>
+      </tbody>
+    </table>
+    <h3>Snowball payoff order</h3>
+    <ol id="snowOrder"></ol>
+    <h3>Avalanche payoff order</h3>
+    <ol id="avalOrder"></ol>
+    <p id="verdict"></p>
+  </div>
+
+  <h2>How it works</h2>
+  <p>Each month, interest accrues on every open debt at its APR &divide; 12, minimum payments are made on all of them, and the extra amount (plus any minimums freed up as debts are cleared) goes to one target debt:</p>
+  <ul>
+    <li><strong>Snowball:</strong> the target is the debt with the <em>smallest balance</em>. Clearing small debts quickly gives visible wins, which some people find easier to stick with.</li>
+    <li><strong>Avalanche:</strong> the target is the debt with the <em>highest APR</em>. Killing the most expensive debt first always costs the least interest in total.</li>
+  </ul>
+  <p>The debt-free date is today plus the number of months the simulation takes. The simulation assumes no new charges, no rate changes and no missed payments.</p>
+
+  <h2>Worked example</h2>
+  <p>Two debts and $300/month extra, on top of the minimums:</p>
+  <ul>
+    <li>Store Card: $500 at 10% APR, $25 minimum</li>
+    <li>Credit Card: $3,000 at 25% APR, $75 minimum</li>
+  </ul>
+  <ul>
+    <li><strong>Snowball</strong> (Store Card first): debt-free in <strong>10 months</strong>, total interest <strong>$394.69</strong>.</li>
+    <li><strong>Avalanche</strong> (Credit Card first): debt-free in <strong>10 months</strong>, total interest <strong>$349.56</strong>.</li>
+    <li>Here the avalanche saves <strong>$45.13</strong> — the same finish date, less interest. When the highest-APR debt is also the largest, the saving is usually bigger.</li>
+  </ul>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Which method is better?</h3>
+  <p>On pure maths, the avalanche always costs the least interest. But the snowball's quick wins help some people stay motivated and keep paying. The best method is the one you will actually stick with — this page shows you exactly what each one costs.</p>
+  <h3>Do I stop paying minimums on the other debts?</h3>
+  <p>No. You pay the minimum on every debt every month, and the extra goes to the one target debt. Skipping minimums triggers late fees and can damage your credit.</p>
+  <h3>What if a debt has a 0% APR?</h3>
+  <p>Enter 0 as its APR. The avalanche will target it last (it costs nothing in interest), while the snowball may target it first if it has the smallest balance.</p>
+  <h3>Why is the debt-free date an estimate?</h3>
+  <p>It assumes your APRs, minimums and extra payment stay the same, and that you add no new debt. Real life changes those numbers — re-run the calculator whenever something changes.</p>
+</main>
+<footer><p><a href="index.html">Loan &amp; Debt Tools</a> — free, no sign-up, nothing you type is sent anywhere. Educational only, not financial advice.</p></footer>
+<script src="tools.js"></script>
+<script>
+var debtCount = 0;
+function addDebtRow(name, balance, apr, min) {
+  debtCount++;
+  var div = document.createElement('div');
+  div.className = 'debt-row';
+  div.innerHTML =
+    '<label>Debt ' + debtCount + ' name</label>' +
+    '<input type="text" class="d-name" value="' + (name || '') + '" placeholder="e.g. Credit Card">' +
+    '<label>Balance ($)</label>' +
+    '<input type="number" class="d-balance" min="0" step="10" value="' + (balance || '') + '" inputmode="decimal">' +
+    '<label>APR (%)</label>' +
+    '<input type="number" class="d-apr" min="0" step="0.1" value="' + (apr || '') + '" inputmode="decimal">' +
+    '<label>Minimum payment ($ / month)</label>' +
+    '<input type="number" class="d-min" min="0" step="5" value="' + (min || '') + '" inputmode="decimal">';
+  document.getElementById('debts').appendChild(div);
+}
+function readDebts() {
+  var out = [];
+  document.querySelectorAll('#debts .debt-row').forEach(function (row, i) {
+    var balance = parseFloat(row.querySelector('.d-balance').value) || 0;
+    if (balance > 0) {
+      out.push({
+        name: row.querySelector('.d-name').value.trim() || ('Debt ' + (i + 1)),
+        balance: balance,
+        apr: parseFloat(row.querySelector('.d-apr').value) || 0,
+        min: parseFloat(row.querySelector('.d-min').value) || 0
+      });
+    }
+  });
+  return out;
+}
+function debtFreeDate(months) {
+  var d = new Date();
+  d.setMonth(d.getMonth() + months);
+  return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+}
+function calc() {
+  var debts = readDebts();
+  if (debts.length < 1) return;
+  var extra = parseFloat(document.getElementById('extra').value) || 0;
+  var snow = LoanDebtTools.payoffPlan(debts, extra, 'snowball');
+  var aval = LoanDebtTools.payoffPlan(debts, extra, 'avalanche');
+  document.getElementById('snowMonths').textContent = snow.months + ' months';
+  document.getElementById('avalMonths').textContent = aval.months + ' months';
+  document.getElementById('snowInterest').textContent = LoanDebtTools.fmt(snow.totalInterest);
+  document.getElementById('avalInterest').textContent = LoanDebtTools.fmt(aval.totalInterest);
+  document.getElementById('snowDate').textContent = debtFreeDate(snow.months);
+  document.getElementById('avalDate').textContent = debtFreeDate(aval.months);
+  document.getElementById('snowOrder').innerHTML = snow.order.map(function (d) {
+    return '<li>' + d.name + ' — cleared in month ' + d.paidOffMonth + '</li>';
+  }).join('');
+  document.getElementById('avalOrder').innerHTML = aval.order.map(function (d) {
+    return '<li>' + d.name + ' — cleared in month ' + d.paidOffMonth + '</li>';
+  }).join('');
+  var diff = Math.round((snow.totalInterest - aval.totalInterest) * 100) / 100;
+  document.getElementById('verdict').innerHTML = diff > 0
+    ? '<strong>The avalanche saves ' + LoanDebtTools.fmt(diff) + ' in interest</strong> compared with the snowball for these debts.'
+    : 'Both methods cost the same interest for these debts — pick the order you will stick with.';
+  document.getElementById('result').classList.add('show');
+}
+addDebtRow('Store Card', 500, 10, 25);
+addDebtRow('Credit Card', 3000, 25, 75);
+</script>
+</body>
+</html>

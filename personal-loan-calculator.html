@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Loan Calculator — Monthly Payment &amp; Amortisation Schedule</title>
+<meta name="description" content="Free personal loan calculator: enter the amount, rate and term to get your monthly payment, total interest, and a full month-by-month amortisation schedule.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Loan &amp; Debt Tools</a>
+  <span>Free calculators for US borrowers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>Personal Loan Calculator</h1>
+  <p class="lead">See your monthly payment for any personal loan — and exactly how much of each payment goes to interest versus principal, month by month.</p>
+
+  <div class="disclaimer"><strong>Educational only, not financial advice.</strong> Enter the rate your lender quoted you; this page shows no live rates and recommends no lender or loan.</div>
+
+  <div class="card">
+    <label for="amount">Loan amount ($)</label>
+    <input type="number" id="amount" min="0" step="100" value="10000" inputmode="decimal">
+    <label for="ratePct">Annual interest rate (APR, %)</label>
+    <input type="number" id="ratePct" min="0" step="0.1" value="5" inputmode="decimal">
+    <label for="months">Loan term (months)</label>
+    <input type="number" id="months" min="1" step="1" value="12" inputmode="numeric">
+    <button onclick="calc()">Calculate payment &amp; schedule</button>
+  </div>
+
+  <div class="result" id="result">
+    <div>Monthly payment</div>
+    <div class="big"><span id="monthly">$0.00</span></div>
+    <table>
+      <tr><td>Total interest paid</td><td class="num" id="interest">&mdash;</td></tr>
+      <tr><td>Total of all payments</td><td class="num" id="totalPaid">&mdash;</td></tr>
+    </table>
+    <h3>Amortisation schedule</h3>
+    <div class="scroll-table">
+    <table>
+      <thead><tr><th>Month</th><th class="num">Payment</th><th class="num">Principal</th><th class="num">Interest</th><th class="num">Balance</th></tr></thead>
+      <tbody id="scheduleBody"></tbody>
+    </table>
+    </div>
+  </div>
+
+  <h2>How it works</h2>
+  <p>The monthly payment comes from the standard amortising-loan formula:</p>
+  <p class="formula">M = P &times; r(1+r)<sup>n</sup> / ((1+r)<sup>n</sup> &minus; 1)</p>
+  <p>where <strong>P</strong> is the loan amount, <strong>r</strong> is the monthly rate (annual APR &divide; 12), and <strong>n</strong> is the number of months. Each month, interest is charged on the remaining balance first; whatever is left of the payment reduces the balance. That is why early payments are mostly interest and later payments are mostly principal. The final payment is adjusted by a few cents so the balance lands exactly on zero.</p>
+
+  <h2>Worked example</h2>
+  <p>A $10,000 loan at 5% APR over 12 months:</p>
+  <ul>
+    <li>Monthly payment: <strong>$856.07</strong></li>
+    <li>Total interest: <strong>$272.84</strong>; total paid: <strong>$10,272.84</strong></li>
+    <li>Month 1: $41.67 interest + $814.40 principal, balance $9,185.60</li>
+    <li>Month 12: $3.55 interest + $852.57 principal, balance $0.00</li>
+  </ul>
+  <p>Compare that with the same $10,000 at 5% over 60 months: the payment drops to $188.71 a month, but total interest rises to $1,322.60 — almost five times as much.</p>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Why is the first payment mostly interest?</h3>
+  <p>Interest is charged on the full balance, which is at its largest in month 1. As the balance shrinks, the interest portion shrinks and more of each fixed payment goes to principal.</p>
+  <h3>What happens if I pay extra each month?</h3>
+  <p>Extra money goes straight to principal (check your lender applies it that way), which shortens the loan and cuts total interest. This calculator shows the standard schedule; paying extra is not modelled here.</p>
+  <h3>Does this include fees or insurance?</h3>
+  <p>No. Some personal loans charge an origination fee (often 1–8% of the amount) or require insurance. Enter the amount you actually receive as the loan amount, and treat fees separately.</p>
+  <h3>Is a personal loan cheaper than a credit card?</h3>
+  <p>Usually, yes — personal loan APRs are typically far below credit-card APRs — but it depends on your credit score and the exact rates. Run both numbers before deciding.</p>
+</main>
+<footer><p><a href="index.html">Loan &amp; Debt Tools</a> — free, no sign-up, nothing you type is sent anywhere. Educational only, not financial advice.</p></footer>
+<script src="tools.js"></script>
+<script>
+function calc() {
+  var amount = parseFloat(document.getElementById('amount').value) || 0;
+  var rate = parseFloat(document.getElementById('ratePct').value) || 0;
+  var months = parseInt(document.getElementById('months').value, 10) || 0;
+  var monthly = LoanDebtTools.monthlyPayment(amount, rate, months);
+  if (!monthly) return;
+  var interest = LoanDebtTools.totalInterest(amount, rate, months);
+  document.getElementById('monthly').textContent = LoanDebtTools.fmt(monthly);
+  document.getElementById('interest').textContent = LoanDebtTools.fmt(interest);
+  document.getElementById('totalPaid').textContent = LoanDebtTools.fmt(monthly * months);
+  var rows = LoanDebtTools.amortizationSchedule(amount, rate, months).map(function (r) {
+    return '<tr><td>' + r.month + '</td><td class="num">' + LoanDebtTools.fmt(r.payment) +
+      '</td><td class="num">' + LoanDebtTools.fmt(r.principal) +
+      '</td><td class="num">' + LoanDebtTools.fmt(r.interest) +
+      '</td><td class="num">' + LoanDebtTools.fmt(r.balance) + '</td></tr>';
+  }).join('');
+  document.getElementById('scheduleBody').innerHTML = rows;
+  document.getElementById('result').classList.add('show');
+}
+</script>
+</body>
+</html>

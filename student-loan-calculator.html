@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Loan Calculator — 2026-27 Federal Rates, Tiered Standard vs RAP</title>
+<meta name="description" content="Free student loan calculator using 2026-27 federal rates (6.52% undergraduate, 8.07% graduate, 9.07% PLUS). Compare Tiered Standard vs the RAP income-driven plan.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Loan &amp; Debt Tools</a>
+  <span>Free calculators for US borrowers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>Student Loan Calculator</h1>
+  <p class="lead">Compare the two repayment plans for new federal student loans: <strong>Tiered Standard</strong> and the <strong>Repayment Assistance Plan (RAP)</strong> — using the 2026–27 federal interest rates.</p>
+
+  <div class="disclaimer"><strong>Educational only, not financial advice.</strong> The RAP figures on this page are a simplified estimate, not an official servicer quote. Check your actual plan terms with your loan servicer or studentaid.gov.</div>
+
+  <div class="card">
+    <label for="balance">Total federal loan balance ($)</label>
+    <input type="number" id="balance" min="0" step="500" value="30000" inputmode="decimal">
+    <label for="loanType">Loan type (sets the 2026–27 federal rate)</label>
+    <select id="loanType" onchange="updateRate()">
+      <option value="6.52" selected>Undergraduate — 6.52%</option>
+      <option value="8.07">Graduate / professional — 8.07%</option>
+      <option value="9.07">PLUS (parent / graduate) — 9.07%</option>
+    </select>
+    <label for="ratePct">Annual interest rate (%)</label>
+    <input type="number" id="ratePct" min="0" step="0.01" value="6.52" inputmode="decimal">
+    <p class="hint">2026–27 federal Direct Loan rates: 6.52% undergraduate, 8.07% graduate, 9.07% PLUS. Source: Federal Student Aid / US Department of Education, rates for loans first disbursed 1 July 2026 – 30 June 2027.</p>
+    <label for="income">Annual income ($) — used only for the RAP estimate</label>
+    <input type="number" id="income" min="0" step="1000" value="45000" inputmode="decimal">
+    <button onclick="calc()">Compare repayment plans</button>
+  </div>
+
+  <div class="result" id="result">
+    <table>
+      <thead><tr><th></th><th class="num">Tiered Standard</th><th class="num">RAP (estimate)</th></tr></thead>
+      <tbody>
+        <tr><td>Monthly payment</td><td class="num" id="stdMonthly">&mdash;</td><td class="num" id="rapMonthly">&mdash;</td></tr>
+        <tr><td>Months to pay off</td><td class="num" id="stdMonths">&mdash;</td><td class="num" id="rapMonths">&mdash;</td></tr>
+        <tr><td>Total paid</td><td class="num" id="stdTotal">&mdash;</td><td class="num" id="rapTotal">&mdash;</td></tr>
+        <tr><td>Balance left at end</td><td class="num">$0.00</td><td class="num" id="rapRemaining">&mdash;</td></tr>
+      </tbody>
+    </table>
+    <p id="rapNote"></p>
+  </div>
+
+  <h2>How it works</h2>
+  <p>Under the One Big Beautiful Bill Act (Public Law 119-21), federal loans first disbursed on or after 1 July 2026 offer two repayment plans: Tiered Standard and the Repayment Assistance Plan (RAP). Older plans such as SAVE and IBR are being phased out for new borrowers.</p>
+  <p><strong>Tiered Standard</strong> is shown here as a standard 10-year amortisation — a fixed monthly payment from the formula M = P &times; r(1+r)<sup>n</sup> / ((1+r)<sup>n</sup> &minus; 1). In reality the Tiered Standard payment steps up every two years; this page uses the flat 10-year schedule as the comparison baseline and says so plainly.</p>
+  <p><strong>RAP (simplified estimate).</strong> The real RAP payment is set by the servicer from your adjusted gross income, family size and the federal poverty guidelines, with a $10 minimum and a 30-year forgiveness horizon. This page uses a clearly labelled simplification:</p>
+  <p class="formula">RAP monthly payment = max($50, 10% &times; (annual income &minus; $15,000) &divide; 12)</p>
+  <p>It also assumes the RAP interest subsidy covers any unpaid interest, so the balance never grows. <strong>Do not treat this figure as your official payment</strong> — your servicer calculates the real one.</p>
+
+  <h2>Worked example</h2>
+  <p>A $30,000 undergraduate loan at the 2026–27 rate of 6.52%, with $45,000 annual income:</p>
+  <ul>
+    <li><strong>Tiered Standard:</strong> $340.95/month for 120 months, $10,914.00 total interest, $40,914.00 total paid.</li>
+    <li><strong>RAP (estimate):</strong> 10% of ($45,000 &minus; $15,000) &divide; 12 = $250/month; the loan is paid off in <strong>195 months</strong>, total paid <strong>$48,700.31</strong>.</li>
+    <li>Here the RAP payment is lower each month, but because it stretches far longer, the total paid is higher — the usual trade-off of an income-driven plan.</li>
+  </ul>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Where do the rates come from?</h3>
+  <p>Federal Direct Loan rates for 2026–27 (loans first disbursed 1 July 2026 – 30 June 2027): 6.52% for undergraduate Direct Subsidized/Unsubsidized loans, 8.07% for graduate/professional Unsubsidized loans, and 9.07% for Direct PLUS loans. Source: Federal Student Aid, US Department of Education.</p>
+  <h3>Why is the RAP number only an estimate?</h3>
+  <p>The real RAP formula uses your adjusted gross income, household size and the current federal poverty guidelines, and the servicer applies it. This page's 10%-above-$15,000 rule is a simplified stand-in so you can compare the shape of the two plans — monthly payment lower, term longer. Confirm your real payment with your servicer.</p>
+  <h3>Does RAP forgive the remaining balance?</h3>
+  <p>Under the law, RAP forgives any remaining balance after 30 years of payments. In this calculator's simplified model, a low payment may leave a balance at year 30 — that is shown as "forgiven after 30 years", not as an amount you owe.</p>
+  <h3>What about older loans on SAVE or IBR?</h3>
+  <p>The new two-plan rule applies to loans first disbursed from 1 July 2026. Older loans have different options and transition rules. This calculator is for the new 2026–27 federal rates and plans only.</p>
+  <h3>Are private student loans included?</h3>
+  <p>No. Private loan rates are set by the lender and vary widely. You can still use this page by typing your private rate into the rate field, but the plan comparison (Tiered Standard vs RAP) only applies to federal loans.</p>
+</main>
+<footer><p><a href="index.html">Loan &amp; Debt Tools</a> — free, no sign-up, nothing you type is sent anywhere. Educational only, not financial advice.</p></footer>
+<script src="tools.js"></script>
+<script>
+function updateRate() {
+  document.getElementById('ratePct').value = document.getElementById('loanType').value;
+}
+function calc() {
+  var balance = parseFloat(document.getElementById('balance').value) || 0;
+  var rate = parseFloat(document.getElementById('ratePct').value) || 0;
+  var income = parseFloat(document.getElementById('income').value) || 0;
+  if (!balance) return;
+  var std = LoanDebtTools.studentLoanStandard(balance, rate, 120);
+  var rap = LoanDebtTools.studentLoanRap(balance, rate, income);
+  document.getElementById('stdMonthly').textContent = LoanDebtTools.fmt(std.monthly);
+  document.getElementById('rapMonthly').textContent = LoanDebtTools.fmt(rap.monthly);
+  document.getElementById('stdMonths').textContent = std.months + ' months (10 years)';
+  document.getElementById('rapMonths').textContent = rap.months >= 360 ? '360 months (30 years)' : rap.months + ' months';
+  document.getElementById('stdTotal').textContent = LoanDebtTools.fmt(std.totalPaid);
+  document.getElementById('rapTotal').textContent = LoanDebtTools.fmt(rap.totalPaid);
+  document.getElementById('rapRemaining').textContent = rap.forgiven
+    ? LoanDebtTools.fmt(rap.remainingBalance) + ' (forgiven after 30 years)'
+    : '$0.00';
+  document.getElementById('rapNote').innerHTML = rap.forgiven
+    ? '<strong>RAP estimate:</strong> at this income the payment does not clear the loan in 30 years; the remaining ' + LoanDebtTools.fmt(rap.remainingBalance) + ' would be forgiven after 30 years under RAP. This is a simplified estimate, not a servicer quote.'
+    : '<strong>RAP estimate:</strong> at this income the loan is paid off in ' + rap.months + ' months. This is a simplified estimate, not a servicer quote.';
+  document.getElementById('result').classList.add('show');
+}
+</script>
+</body>
+</html>
